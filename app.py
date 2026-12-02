@@ -1,42 +1,38 @@
 import streamlit as st
+from transformers import pipeline
 
-st.title("💬 Моят локален Чатбот")
+st.title("💬 Умен локален AI Чатбот")
 
-# Инициализиране на историята на съобщенията
+# Зареждане на безплатен локален модел (кешира се, за да не се тегли всеки път)
+@st.cache_resource
+def load_model():
+    return pipeline("text-generation", model="Qwen/Qwen2.5-0.5B-Instruct")
+
+with st.spinner("Зареждане на AI модела (първия път отнема около минута)..."):
+    chatbot = load_model()
+
+# Инициализиране на историята на чата
 if "messages" not in st.session_state:
-    st.session_state.messages = []
+    st.session_state.messages = [
+        {"role": "system", "content": "Ти си полезен асистент, който отговаря кратко и ясно на български език."}
+    ]
 
-# Показване на предишните съобщения
+# Показване на съобщенията (без системната инструкция)
 for message in st.session_state.messages:
-    with st.chat_message(message["role"]):
-        st.markdown(message["content"])
+    if message["role"] != "system":
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
 
-# Проста логика за отговори на бота без API ключ
-def get_bot_response(user_input):
-    user_input = user_input.lower()
-    
-    if "здравей" in user_input or "привет" in user_input:
-        return "Здравей! Как мога да ти помогна днес?"
-    elif "как си" in user_input:
-        return "Аз съм софтуерен код, така че нямам чувства, но работя перфектно!"
-    elif "време" in user_input:
-        return "Не мога да проверявам прогнозата за времето в реално време без интернет, но се надявам да е хубаво навън!"
-    elif "име" in user_input:
-        return "Аз съм твоят прост Streamlit чатбот, създаден на Python."
-    else:
-        return f"Интересно! Каза: '{user_input}', но аз разбирам само прости команди засега."
-
-# Поле за въвеждане на съобщение
-if prompt := st.chat_input("Напиши съобщение..."):
-    # Запазване и показване на потребителското съобщение
+# Поле за писане на съобщение
+if prompt := st.chat_input("Питай ме каквото искаш..."):
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    # Генериране на отговор от бота
-    bot_response = get_bot_response(prompt)
-
-    # Запазване и показване на отговора на бота
-    st.session_state.messages.append({"role": "assistant", "content": bot_response})
+    # Генериране на истински AI отговор локално
     with st.chat_message("assistant"):
-        st.markdown(bot_response)
+        with st.spinner("Мисля..."):
+            output = chatbot(st.session_state.messages, max_new_tokens=256)
+            bot_response = output[0]["generated_text"][-1]["content"]
+            st.markdown(bot_response)
+            st.session_state.messages.append({"role": "assistant", "content": bot_response})
