@@ -16,17 +16,27 @@ def load_model():
 with st.spinner("Зареждане на AI модела... Моля, изчакай няколко секунди."):
     chatbot = load_model()
 
-# Инициализиране на списъка с предмети
+# Инициализиране на богат списък с разнообразни предмети (не само математика и физика)
 if "subjects" not in st.session_state:
     st.session_state.subjects = [
-        "Математика", "БЕЛ", "История", "Информатика", 
-        "Английски език", "Физика", "Химия", "Биология"
+        "Български език и литература", 
+        "Математика", 
+        "История и цивилизации", 
+        "География и икономика", 
+        "Биология и здравно образование", 
+        "Химия и опазване на околната среда", 
+        "Физика и астрономия", 
+        "Английски език", 
+        "Информационни технологии", 
+        "Музика", 
+        "Изобразително изкуство", 
+        "Физическо възпитание и спорт"
     ]
 
 if "lessons" not in st.session_state:
     st.session_state.lessons = [
-        {"Предмет": "Математика", "Тема": "Квадратни уравнения"},
-        {"Предмет": "БЕЛ", "Тема": "Сложни изречения"}
+        {"Предмет": "Български език и литература", "Тема": "Сложни съчинени изречения"},
+        {"Предмет": "История и цивилизации", "Тема": "Възбъждане на българското просветно движение"}
     ]
 
 if "students" not in st.session_state:
@@ -38,16 +48,16 @@ if "students" not in st.session_state:
 
 if "grades" not in st.session_state:
     st.session_state.grades = [
-        {"Ученик": "Иван Петров", "Предмет": "Математика", "Оценка": 5},
-        {"Ученик": "Мария Георгиева", "Предмет": "Математика", "Оценка": 6},
-        {"Ученик": "Георги Димитров", "Предмет": "История", "Оценка": 4}
+        {"Ученик": "Иван Петров", "Предмет": "Български език и литература", "Оценка": 5},
+        {"Ученик": "Мария Георгиева", "Предмет": "История и цивилизации", "Оценка": 6},
+        {"Ученик": "Георги Димитров", "Предмет": "География и икономика", "Оценка": 4}
     ]
 
 # Заглавие
-st.title("🎓 Учителски AI Асистент & Персонализиран Дневник")
-st.markdown("Управлявай предмети, ученици, оценки и следи справката за представянето на всеки ученик.")
+st.title("🎓 Учителски AI Асистент & Разнообразни Предмети")
+st.markdown("Управлявай различни учебни предмети, ученици, оценки и следи справката за представянето на всеки ученик.")
 
-# --- ВИЗУАЛНИ МЕТРИКИ ---
+# --- ВИЗУУАЛНИ МЕТРИКИ ---
 col1, col2, col3, col4 = st.columns(4)
 with col1:
     st.metric(label="👥 Общо ученици", value=len(st.session_state.students))
@@ -74,17 +84,17 @@ with st.sidebar:
     
     st.markdown("---")
 
-    # 1. Управление на предмети
+    # 1. Управление на предмети (добавяне на нови собствени предмети)
     if menu_choice == "📚 Предмети":
-        st.subheader("➕ Добави предмет")
-        new_subject = st.text_input("Име на предмета:", placeholder="напр. Музика или География")
+        st.subheader("➕ Добави нов предмет")
+        new_subject = st.text_input("Име на предмета:", placeholder="напр. Психология или Философия")
         if st.button("Добави предмет", type="primary", use_container_width=True):
             if new_subject and new_subject not in st.session_state.subjects:
                 st.session_state.subjects.append(new_subject)
                 st.success(f"Предметът '{new_subject}' е добавен!")
                 st.rerun()
             elif new_subject in st.session_state.subjects:
-                st.warning("Този предмет вече съществува.")
+                st.warning("Този предмет вече съществува в списъка.")
             else:
                 st.warning("Въведи име на предмета.")
 
@@ -105,7 +115,7 @@ with st.sidebar:
             else:
                 st.warning("Моля, попълни име и клас.")
 
-    # 3. Управление на оценки
+    # 3. Управление на оценки (избира се от наличните предмети)
     elif menu_choice == "📝 Оценки":
         st.subheader("➕ Нова оценка")
         if not st.session_state.students:
@@ -113,7 +123,9 @@ with st.sidebar:
         else:
             student_names = [s["Име"] for s in st.session_state.students]
             selected_student = st.selectbox("Избери ученик:", student_names)
-            selected_subject = st.selectbox("Избери предмет:", st.session_state.subjects)
+            
+            # Избор от падащо меню с всички налични предмети
+            selected_subject = st.selectbox("Избери предмет от наличните:", st.session_state.subjects)
             grade_value = st.selectbox("Оценка:", [2, 3, 4, 5, 6], index=4)
             
             if st.button("Запиши оценка", type="primary", use_container_width=True):
@@ -139,16 +151,20 @@ with st.sidebar:
                 st.warning("Въведи тема.")
 
     st.markdown("---")
-    if st.button("🗑️ Изчисти всички данни", type="secondary", use_container_width=True):
-        st.session_state.subjects = ["Математика", "БЕЛ", "История", "Информатика", "Английски език"]
+    if st.button("🗑️ Възстанови началните предмети", type="secondary", use_container_width=True):
+        st.session_state.subjects = [
+            "Български език и литература", "Математика", "История и цивилизации", 
+            "География и икономика", "Биология и здравно образование", "Английски език"
+        ]
         st.session_state.lessons = []
         st.session_state.students = []
         st.session_state.grades = []
         st.rerun()
 
 # --- ОСНОВНИ ТАБОВЕ ЗА ПРЕГЛЕД И СПРАВКИ ---
-tab_view1, tab_view2, tab_view3, tab_view4 = st.tabs([
-    "📊 Справка за справянето на учениците", 
+tab_view1, tab_view2, tab_view3, tab_view4, tab_view5 = st.tabs([
+    "📊 Справка за ученик", 
+    "📚 Налични предмети",
     "👨‍🎓 Ученици", 
     "📝 Всички оценки", 
     "📖 Уроци"
@@ -178,20 +194,26 @@ with tab_view1:
             st.info(f"Ученикът {chosen_student} все още няма записани оценки.")
 
 with tab_view2:
+    st.subheader("📚 Списък с налични предмети")
+    st.markdown("Тук виждаш всички предмети, от които можеш да избираш при писане на оценки или уроци:")
+    for i, subj in enumerate(st.session_state.subjects, 1):
+        st.write(f"{i}. **{subj}**")
+
+with tab_view3:
     st.subheader("Регистър на учениците")
     if st.session_state.students:
         st.dataframe(st.session_state.students, use_container_width=True)
     else:
         st.info("Все още няма добавени ученици.")
 
-with tab_view3:
+with tab_view4:
     st.subheader("Пълен дневник с оценки")
     if st.session_state.grades:
         st.dataframe(st.session_state.grades, use_container_width=True)
     else:
         st.info("Все още няма записани оценки.")
 
-with tab_view4:
+with tab_view5:
     st.subheader("Списък с учебни материали")
     if st.session_state.lessons:
         st.dataframe(st.session_state.lessons, use_container_width=True)
@@ -202,7 +224,7 @@ st.divider()
 
 # --- ОСНОВЕН ЧАТБОТ МОДУЛ ---
 st.subheader("💬 AI Учителски асистент (Чат)")
-st.markdown("Питай бота например: *'Кой ученик има най-висок успех?'*, *'Как се е справил Иван Петров?'* или *'Напиши ми план за урок по [предмет]'*")
+st.markdown("Питай бота например: *'Кой ученик има най-висок успех?'*, *'Как се е справил Иван Петров?'* или *'Напиши ми план за урок по История'*")
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
