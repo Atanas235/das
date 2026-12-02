@@ -16,7 +16,7 @@ def load_model():
 with st.spinner("Зареждане на AI модела... Моля, изчакай няколко секунди."):
     chatbot = load_model()
 
-# Инициализиране на списъка с предмети (можеш да ги променяш и добавяш)
+# Инициализиране на списъка с предмети
 if "subjects" not in st.session_state:
     st.session_state.subjects = [
         "Математика", "БЕЛ", "История", "Информатика", 
@@ -39,15 +39,15 @@ if "students" not in st.session_state:
 if "grades" not in st.session_state:
     st.session_state.grades = [
         {"Ученик": "Иван Петров", "Предмет": "Математика", "Оценка": 5},
-        {"Ученик": "Мария Георгиева", "Клас": "Математика", "Оценка": 6},
-        {"Ученик": "Георги Димитров", "Клас": "История", "Оценка": 4}
+        {"Ученик": "Мария Георгиева", "Предмет": "Математика", "Оценка": 6},
+        {"Ученик": "Георги Димитров", "Предмет": "История", "Оценка": 4}
     ]
 
 # Заглавие
 st.title("🎓 Учителски AI Асистент & Персонализиран Дневник")
 st.markdown("Управлявай предмети, ученици, оценки и следи справката за представянето на всеки ученик.")
 
-# --- ВИЗУУАЛНИ МЕТРИКИ ---
+# --- ВИЗУАЛНИ МЕТРИКИ ---
 col1, col2, col3, col4 = st.columns(4)
 with col1:
     st.metric(label="👥 Общо ученици", value=len(st.session_state.students))
@@ -74,7 +74,7 @@ with st.sidebar:
     
     st.markdown("---")
 
-    # 1. Управление на предмети (добавяне на нови)
+    # 1. Управление на предмети
     if menu_choice == "📚 Предмети":
         st.subheader("➕ Добави предмет")
         new_subject = st.text_input("Име на предмета:", placeholder="напр. Музика или География")
@@ -105,7 +105,7 @@ with st.sidebar:
             else:
                 st.warning("Моля, попълни име и клас.")
 
-    # 3. Управление на оценки (използва динамичните предмети)
+    # 3. Управление на оценки
     elif menu_choice == "📝 Оценки":
         st.subheader("➕ Нова оценка")
         if not st.session_state.students:
@@ -113,8 +113,6 @@ with st.sidebar:
         else:
             student_names = [s["Име"] for s in st.session_state.students]
             selected_student = st.selectbox("Избери ученик:", student_names)
-            
-            # Избор от твоите собствени предмети
             selected_subject = st.selectbox("Избери предмет:", st.session_state.subjects)
             grade_value = st.selectbox("Оценка:", [2, 3, 4, 5, 6], index=4)
             
@@ -156,7 +154,6 @@ tab_view1, tab_view2, tab_view3, tab_view4 = st.tabs([
     "📖 Уроци"
 ])
 
-# Таб 1: Как са се справили учениците (индивидуална справка)
 with tab_view1:
     st.subheader("📈 Индивидуална справка за представяне на ученик")
     if not st.session_state.students:
@@ -165,19 +162,16 @@ with tab_view1:
         student_names = [s["Име"] for s in st.session_state.students]
         chosen_student = st.selectbox("Избери ученик за справка:", student_names, key="report_student")
         
-        # Намираме класа на ученика
         student_info = next((s for s in st.session_state.students if s["Име"] == chosen_student), None)
         if student_info:
             st.write(f"**Клас:** {student_info['Клас']}")
             
-        # Филтрираме оценките за този ученик
         student_grades = [g for g in st.session_state.grades if g["Ученик"] == chosen_student]
         
         if student_grades:
             st.write("**Оценки по предмети:**")
             st.dataframe(student_grades, use_container_width=True)
             
-            # Изчисляване на среден успех за конкретния ученик
             avg_student = sum([g["Оценка"] for g in student_grades]) / len(student_grades)
             st.success(f"🌟 Среден успех на {chosen_student}: **{avg_student:.2f}**")
         else:
@@ -224,7 +218,6 @@ if prompt := st.chat_input("Напиши своя въпрос към AI аси�
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    # Контекст за модела
     teacher_context = (
         f"Ти си интелигентен училищен асистент на български език. "
         f"Ето актуалните данни от дневника:\n"
@@ -242,4 +235,4 @@ if prompt := st.chat_input("Напиши своя въпрос към AI аси�
             output = chatbot(model_messages, max_new_tokens=300)
             bot_response = output[0]["generated_text"][-1]["content"]
             st.markdown(bot_response)
-            st.session_state.messages.append({"role": "assistant", "content": bot_response}))
+            st.session_state.messages.append({"role": "assistant", "content": bot_response})
